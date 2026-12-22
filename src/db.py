@@ -21,6 +21,18 @@ import pandas as pd
 
 DEFAULT_CSV = Path("data/PS_20174392719_1491204439457_log.csv")
 DEFAULT_DB = Path("data/paysim.db")
+DEMO_DB = Path("data/paysim_demo.db")
+
+
+def resolve_db_path(db_path: Path | None = None) -> Path:
+    """Use explicit path, else full `paysim.db`, else compact cloud `paysim_demo.db`."""
+    if db_path is not None:
+        return db_path
+    if DEFAULT_DB.exists():
+        return DEFAULT_DB
+    if DEMO_DB.exists():
+        return DEMO_DB
+    return DEFAULT_DB
 
 SAFE_COLUMNS = [
     "step",
@@ -108,10 +120,13 @@ def build_sqlite_db(
     return {"db_path": str(db_path), "rows": total_rows, "size_mb": size_mb, "columns": SAFE_COLUMNS}
 
 
-def _open_readonly(db_path: Path = DEFAULT_DB) -> sqlite3.Connection:
-    if not db_path.exists():
-        raise FileNotFoundError(f"SQLite DB not found at {db_path}. Run `python -m src.db` first.")
-    uri = f"{db_path.resolve().as_uri()}?mode=ro"
+def _open_readonly(db_path: Path | None = None) -> sqlite3.Connection:
+    resolved = resolve_db_path(db_path)
+    if not resolved.exists():
+        raise FileNotFoundError(
+            f"SQLite DB not found at {resolved}. Run `python -m src.db` or ensure data/paysim_demo.db exists."
+        )
+    uri = f"{resolved.resolve().as_uri()}?mode=ro"
     conn = sqlite3.connect(uri, uri=True, check_same_thread=False)
     conn.row_factory = sqlite3.Row
     conn.execute("PRAGMA query_only = ON;")
@@ -136,7 +151,7 @@ def validate_readonly_sql(sql: str) -> str:
     return cleaned
 
 
-def run_readonly_sql(sql: str, params: tuple = (), max_rows: int = 50, db_path: Path = DEFAULT_DB) -> list[dict]:
+def run_readonly_sql(sql: str, params: tuple = (), max_rows: int = 50, db_path: Path | None = None) -> list[dict]:
     """Execute a validated read-only SELECT query with a hard row limit."""
     safe_sql = validate_readonly_sql(sql)
     conn = _open_readonly(db_path)
@@ -152,7 +167,7 @@ def get_account_history(
     name_orig: str,
     name_dest: str,
     current_step: int,
-    db_path: Path = DEFAULT_DB,
+    db_path: Path | None = None,
 ) -> dict:
     """Fetch strictly prior (`step < current_step`) history for recipient and sender.
 

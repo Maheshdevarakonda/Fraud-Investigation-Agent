@@ -79,6 +79,15 @@ pytest -v
 streamlit run app.py
 ```
 
+### Deploy on Streamlit Community Cloud (Free Live Link)
+This repo includes the small pre-trained artifacts (`models/`, `64.4 KB`) and a compact pre-transaction history slice (`data/paysim_demo.db`, `437` rows, `84.0 KB`, `0/80` parity mismatches against the full `6.36M`-row DB). `src/db.py` uses `data/paysim.db` automatically when present locally and falls back to `data/paysim_demo.db` in the cloud.
+
+1. Go to [share.streamlit.io](https://share.streamlit.io/) and sign in with GitHub.
+2. Click **Create app** → select `Maheshdevarakonda/Fraud-Investigation-Agent`, branch `main`, main file `app.py`.
+3. Under **Advanced settings**, choose Python `3.13` (or `3.12`).
+4. *(Optional)* Add `GEMINI_API_KEY` or `GROQ_API_KEY` under **Secrets** (never commit `.env`).
+5. Click **Deploy**.
+
 ---
 
 ## Measured Results

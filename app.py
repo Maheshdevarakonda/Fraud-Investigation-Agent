@@ -10,6 +10,7 @@ import pandas as pd
 import streamlit as st
 
 from src.agent import build_agent, resume_investigation, start_investigation
+from src.db import resolve_db_path
 from src.llm import load_chat_llm
 
 EVAL_CASES_PATH = Path("results/phase4_eval_cases.json")
@@ -92,9 +93,11 @@ def render_report(report: dict) -> None:
 def main() -> None:
     st.title("🔍 Fraud Investigation Agent (PaySim Portfolio Demo)")
     _, provider = load_chat_llm()
+    active_db = resolve_db_path().name
+    db_label = "full 6.36M-row DB" if active_db == "paysim.db" else "compact demo DB (80-case history)"
     st.caption(
-        f"PyTorch + sentence-transformers/FAISS + Read-Only SQLite + LangGraph HITL "
-        f"| Synthetic PaySim data & sample policies | Report generator: **`{provider}`**"
+        f"PyTorch + sentence-transformers/FAISS + Read-Only SQLite (`{active_db}` — {db_label}) "
+        f"+ LangGraph HITL | Synthetic PaySim data & sample policies | Report generator: **`{provider}`**"
     )
 
     tab_demo, tab_metrics = st.tabs(["Investigate Transaction", "Saved Evaluation Results"])

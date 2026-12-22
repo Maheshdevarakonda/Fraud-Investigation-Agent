@@ -1,7 +1,10 @@
+--extra-index-url https://download.pytorch.org/whl/cpu
+
 # Core ML & Data (Phase 1)
 numpy>=1.26
 pandas>=2.2
 scikit-learn>=1.5
+joblib>=1.4
 torch>=2.4
 
 # RAG (Phase 2)
